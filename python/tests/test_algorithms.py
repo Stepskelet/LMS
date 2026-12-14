@@ -53,6 +53,15 @@ class EnrollmentTest(unittest.TestCase):
         self.assertEqual(check_enrollment(self.user, self.course, [record], []),
                          (False, "пользователь уже зачислен"))
 
+    def test_cancelled_pair_cannot_be_inserted_twice(self):
+        record = {"course_id": 10, "user_id": 1, "status": "cancelled"}
+        self.assertEqual(check_enrollment(self.user, self.course, [record], []),
+                         (False, "зачисление ранее отменено"))
+
+    def test_same_user_on_another_course(self):
+        record = {"course_id": 11, "user_id": 1, "status": "active"}
+        self.assertTrue(check_enrollment(self.user, self.course, [record], [])[0])
+
     def test_capacity_ignores_cancelled(self):
         cancelled = {"course_id": 10, "user_id": 2, "status": "cancelled"}
         active = {"course_id": 10, "user_id": 3, "status": "active"}

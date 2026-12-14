@@ -12,11 +12,13 @@ def check_enrollment(user, course, enrollments, payments):
     for enrollment in enrollments:
         if enrollment["course_id"] != course["course_id"]:
             continue
-        if enrollment["status"] == "cancelled":
-            continue
+        cancelled = enrollment["status"] == "cancelled"
         if enrollment["user_id"] == user["user_id"]:
+            if cancelled:
+                return False, "зачисление ранее отменено"
             return False, "пользователь уже зачислен"
-        occupied += 1
+        if not cancelled:
+            occupied += 1
 
     capacity = course["capacity"]
     if capacity is not None and occupied >= capacity:
